@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proof Run — Snapshot</title>
+  <style>
+    :root{
+      --paper:#f7f3ea;
+      --ink:#1f1f1f;
+      --muted:#6b6257;
+      --hair:#ddd3c6;
+      --accent:#8a6f3a;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font-family: Garamond, "EB Garamond", "Garamond Premier Pro", Georgia, serif;
+      line-height:1.45;
+      letter-spacing:0.2px;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 22px 48px;
+    }
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      border-bottom: 1px solid var(--hair);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .status{
+      font-size: 18px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .hmm{
+      font-size: 22px;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .meta{
+      text-align:right;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta strong{color:var(--ink); font-weight:600;}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr;}
+      .meta{text-align:left;}
+    }
+
+    .card{
+      border: 1px solid var(--hair);
+      background: rgba(255,255,255,0.35);
+      padding: 14px 14px 12px;
+    }
+    .card h2{
+      margin: 0 0 10px;
+      font-size: 14px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .feed{display:flex; flex-direction:column; gap:10px;}
+
+    .note{
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+    .note .k{
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .note .v{
+      font-size: 16px;
+    }
+
+    .excerpt{
+      font-size: 15px;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .footer{
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hair);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .snapshot-note{
+      margin-top: 12px;
+      padding: 10px;
+      background: rgba(138, 111, 58, 0.1);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="status"><span class="hmm">Hmm.</span><span>Listening for errors…</span></div>
+      <div class="meta">
+        <div><strong>374</strong> pages</div>
+        <div>reviewed: <strong>44/374</strong></div>
+        <div>queries: <strong>29</strong> · corrections: <strong>313</strong></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Findings</h2>
+        <div class="feed">
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 51: found 5 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Query</div>
+            <div class="v">Page 49: raised 1 query/queries.</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 49: found 3 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 47: found 15 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 45: found 2 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 43: found 4 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Query</div>
+            <div class="v">Page 41: raised 1 query/queries.</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 39: found 5 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 37: found 4 correction(s).</div>
+          </div>
+          <div class="note">
+            <div class="k">Correction</div>
+            <div class="v">Page 35: found 5 correction(s).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>In the margin</h2>
+        <div class="excerpt">'I'm having lunch with my family tomorrow. If there's ever
+an occasion to not be hungover for, it's that.'
+'They're hard work?'</div>
+      </div>
+    </div>
+
+    <div class="footer">Quietly working. Nothing flashy. Just careful.</div>
+    
+    <div class="snapshot-note">
+      📸 <strong>Snapshot taken:</strong> 31 Jan 2026, 17:03 IST<br>
+      This is a static capture. The live dashboard updates every second at http://localhost:8765
+    </div>
+  </div>
+</body>
+</html>

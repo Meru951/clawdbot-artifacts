@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mary's Proofreading Pipeline — 50K Word Book</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #e8e8e8;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #e94560, #f39422);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 40px;
+      font-size: 1.1rem;
+    }
+    .summary-box {
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .summary-item {
+      text-align: center;
+    }
+    .summary-item .value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #e94560;
+    }
+    .summary-item .label {
+      color: #888;
+      margin-top: 5px;
+    }
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+    .phase {
+      background: rgba(255,255,255,0.03);
+      border-left: 4px solid #333;
+      padding: 30px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .phase:hover {
+      background: rgba(255,255,255,0.08);
+      border-left-color: #e94560;
+    }
+    .phase::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      background: #1a1a2e;
+      border: 3px solid #e94560;
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+    .phase-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .phase-num {
+      color: #e94560;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    .phase-cost {
+      background: linear-gradient(135deg, #e94560, #f39422);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+    .phase-desc {
+      color: #aaa;
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+    .phase-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+    .detail-card {
+      background: rgba(0,0,0,0.2);
+      border-radius: 10px;
+      padding: 15px;
+    }
+    .detail-card .label {
+      color: #666;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+    .detail-card .value {
+      font-size: 1.2rem;
+      color: #fff;
+    }
+    .model-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+    .model-gemini { background: #4285f4; }
+    .model-sonnet { background: #d4a373; }
+    .model-gpt { background: #74aa9c; }
+    .model-opus { background: #9d4edd; }
+    .model-local { background: #666; }
+    
+    .comparison {
+      margin-top: 50px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      padding: 30px;
+    }
+    .comparison h2 {
+      margin-bottom: 20px;
+      color: #e94560;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .compare-table th, .compare-table td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .compare-table th {
+      color: #888;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+    .compare-table tr.recommended {
+      background: rgba(233, 69, 96, 0.1);
+    }
+    .compare-table .cost {
+      font-weight: bold;
+      color: #e94560;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: #e94560;
+      color: white;
+      margin-left: 10px;
+    }
+    
+    .footer {
+      margin-top: 50px;
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔬 Mary's Proofreading Pipeline</h1>
+    <p class="subtitle">Cost breakdown for a 50,000-word book (~208 pages)</p>
+    
+    <div class="summary-box">
+      <div class="summary-item">
+        <div class="value">$48</div>
+        <div class="label">Total Estimated Cost<br>(Hybrid Pipeline)</div>
+      </div>
+      <div class="summary-item">
+        <div class="value">208</div>
+        <div class="label">Pages Processed</div>
+      </div>
+      <div class="summary-item">
+        <div class="value">~60 min</div>
+        <div class="label">Processing Time</div>
+      </div>
+      <div class="summary-item">
+        <div class="value">9/10</div>
+        <div class="label">Quality Rating</div>
+      </div>
+    </div>
+    
+    <div class="pipeline">
+      <!-- Phase 1: PDF Slicing -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">1</span>PDF Slicing & Structure Detection</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Upload PDF → identify prelims, main text, back matter. Detect chapters, front matter sections. No API calls—runs locally.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Input</div>
+            <div class="value">Raw PDF file</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">book_map.json + sections</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">PyMuPDF (local)</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~5 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 2: Docling Furniture Masking -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">2</span>Docling Furniture Masking ✅</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Use IBM Docling to identify "furniture" (headers, footers, running heads, page numbers). Create masks so extracted text is clean body content only. <strong>Now integrated.</strong></p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Input</div>
+            <div class="value">Raw PDF</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">furniture_masks.json</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">Docling (local)</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~30 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 3: Text Extraction -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">3</span>Text Extraction & Word Bboxes</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Extract clean text from each page using furniture masks. Preserve word-level bounding boxes for precise annotation anchoring later.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Pages</div>
+            <div class="value">208 pages</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">page_XXXX.txt + .words.json</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">PyMuPDF + Docling masks</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~20 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 4: Style Fingerprint -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">4</span>Style Fingerprint Detection</div>
+          <div class="phase-cost">~$0.50</div>
+        </div>
+        <p class="phase-desc">Sample text to detect: US/UK English, -ise/-ize preference, dash style, quote style, genre (fiction/nonfiction). Sets the baseline for consistency checks.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Tokens (in/out)</div>
+            <div class="value">~50K / 5K</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">style_fingerprint.json + v3_scope.json</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-gemini">Gemini 3 Flash</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Cost</div>
+            <div class="value">$0.04 + $0.02</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 5: Pass 1 Spelling/Grammar -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">5</span>Pass 1: Spelling & Grammar</div>
+          <div class="phase-cost">~$0.10</div>
+        </div>
+        <p class="phase-desc">Fast sweep for obvious errors: typos, repeated words, punctuation issues. High recall, some false positives expected.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Tokens (in/out)</div>
+            <div class="value">~730K / 170K</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Per Page</div>
+            <div class="value">~3,500 in / 800 out</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-gemini">Gemini 3 Flash</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Cost</div>
+            <div class="value">$0.05 + $0.05</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 6: Pass 2 Consistency -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">6</span>Pass 2: Consistency Check</div>
+          <div class="phase-cost">~$22.00</div>
+        </div>
+        <p class="phase-desc">Check against style fingerprint. Flag -ise/-ize mixing, quote style deviations, dash inconsistencies. Requires deep understanding — Opus 4.5 handles this.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Tokens (in/out)</div>
+            <div class="value">~730K / 170K</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Focus</div>
+            <div class="value">Style consistency</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-opus">Claude Opus 4.5</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Cost</div>
+            <div class="value">$10.95 + $12.75</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 7: Pass 3 Final Review -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">7</span>Pass 3: Final Review</div>
+          <div class="phase-cost">~$3.50</div>
+        </div>
+        <p class="phase-desc">Deeper analysis. Catch subtle issues: context-dependent errors, homophones, proper nouns, dialogue attribution. Higher precision pass.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Tokens (in/out)</div>
+            <div class="value">~730K / 170K</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Focus</div>
+            <div class="value">Context-aware fixes</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-gpt">GPT-5.2</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Cost</div>
+            <div class="value">$1.83 + $1.70</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 8: Micro Edits (Ruler Pass) -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">8</span>Ruler Pass: Micro Edits</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Local regex patterns: double spaces, inconsistent abbreviations, number formatting. No API calls—deterministic rules.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Checks</div>
+            <div class="value">~65 micro queries/book</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">Additional queries</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">Regex (local)</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~5 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 9: QC Validation -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">9</span>QC Pass: Opus 4.5 Validation</div>
+          <div class="phase-cost">~$22.00</div>
+        </div>
+        <p class="phase-desc">Every correction validated by Opus 4.5. "Do No Harm" filter: blocks overcorrections, wrong hyphenation, context errors. Rejects ~70% of false positives.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Tokens (in/out)</div>
+            <div class="value">~420K / 100K</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Rejection Rate</div>
+            <div class="value">~70% blocked</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-opus">Claude Opus 4.5</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Cost</div>
+            <div class="value">$6.30 + $7.50</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 10: Visual Checks -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">10</span>Visual Checks</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Detect orphans/widows, validate folio sequences, check running head consistency. Typographic quality control.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Checks</div>
+            <div class="value">Orphans, widows, folios</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">orphans_widows.json + folio_anomalies.json</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">PyMuPDF (local)</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~10 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 11: PDF Annotation -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">11</span>PDF Annotation</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Map corrections to precise bboxes. Apply highlights (corrections) and sticky notes (queries) directly onto the PDF.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">_PROOFED.pdf</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Annotations</div>
+            <div class="value">Highlights + sticky notes</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">PyMuPDF (local)</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~15 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 12: Report Generation -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">12</span>Editorial Report</div>
+          <div class="phase-cost">FREE</div>
+        </div>
+        <p class="phase-desc">Generate page-by-page editorial report: corrections, queries, editorial considerations. The "key" to every highlight.</p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">editorial_report.md</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Additional</div>
+            <div class="value">editorial_considerations.md</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-local">Local template</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Time</div>
+            <div class="value">~5 seconds</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Phase 13: Editor Handoff Video -->
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-title"><span class="phase-num">13</span>Editor Handoff Video ✅</div>
+          <div class="phase-cost">~$0.50</div>
+        </div>
+        <p class="phase-desc">Generate a narrated walkthrough for the human editor. Introduces the book, key characters, spelling conventions, and things to watch for. TTS voice output. <strong>Now integrated.</strong></p>
+        <div class="phase-details">
+          <div class="detail-card">
+            <div class="label">Output</div>
+            <div class="value">handover_script.json + audio</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Contents</div>
+            <div class="value">Title, chapters, characters, style notes</div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Model</div>
+            <div class="value"><span class="model-badge model-gpt">GPT-5.2 + TTS</span></div>
+          </div>
+          <div class="detail-card">
+            <div class="label">Duration</div>
+            <div class="value">~4-12 min video</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Comparison Table -->
+    <div class="comparison">
+      <h2>Pipeline Comparison (50K words)</h2>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Pipeline</th>
+            <th>Model(s)</th>
+            <th>Cost</th>
+            <th>Quality</th>
+            <th>Speed (208 pages)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Budget</td>
+            <td><span class="model-badge model-gemini">Gemini Flash only</span></td>
+            <td class="cost">~$1</td>
+            <td>6/10</td>
+            <td>~95 min</td>
+          </tr>
+          <tr>
+            <td>Standard</td>
+            <td><span class="model-badge model-sonnet">Sonnet 4 only</span></td>
+            <td class="cost">~$14</td>
+            <td>7.5/10</td>
+            <td>~26 min</td>
+          </tr>
+          <tr>
+            <td>Premium</td>
+            <td><span class="model-badge model-gpt">GPT-5.2 only</span></td>
+            <td class="cost">~$28</td>
+            <td>7/10</td>
+            <td>~55 min</td>
+          </tr>
+          <tr class="recommended">
+            <td>Hybrid <span class="tag">Recommended</span></td>
+            <td>Gemini + Opus 4.5 (×2) + GPT</td>
+            <td class="cost">~$48</td>
+            <td>9/10</td>
+            <td>~60 min</td>
+          </tr>
+          <tr>
+            <td>Enterprise</td>
+            <td><span class="model-badge model-opus">Opus 4.5 only</span></td>
+            <td class="cost">~$90</td>
+            <td>8.5/10</td>
+            <td>~70 min</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="footer">
+      <p>Mary (PDF-CTO) · Editrix Proofreader · Cost estimates as of February 2026</p>
+      <p>Uses Claude Opus 4.5 for Consistency + QC · Actual costs may vary ±20% based on text complexity</p>
+    </div>
+  </div>
+</body>
+</html>

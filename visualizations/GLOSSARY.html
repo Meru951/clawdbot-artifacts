@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Technical Glossary for Meru</title>
+<style>
+body { font-family: Georgia, serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; }
+h1 { color: #2c3e50; border-bottom: 2px solid #8a6f3a; padding-bottom: 10px; }
+h2 { color: #8a6f3a; margin-top: 30px; }
+h3 { color: #34495e; margin-top: 20px; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; }
+hr { border: none; border-top: 1px solid #ddd; margin: 30px 0; }
+.term { font-weight: bold; color: #2c3e50; }
+p { margin: 10px 0; }
+</style>
+</head>
+<body>
+<h1>Technical Glossary for Meru</h1>
+<p><em>Plain English explanations of technical terms used in Editrix work.</em></p>
+<hr>
+
+<h2>A</h2>
+
+<h3>Agent</h3>
+<p>A separate AI "worker" with its own memory and personality. Claire, Mary, Diana, and the CTO are all agents. Each has their own workspace and can work independently.</p>
+
+<h3>Annotation</h3>
+<p>A mark added to a PDF — highlights, sticky notes, strikethroughs. When Mary "annotates" a PDF, she's adding marks to show corrections.</p>
+
+<h3>API (Application Programming Interface)</h3>
+<p>A way for software to talk to other software. When Mary uses the "Google API" she's sending requests to Google's servers and getting responses back. Think of it like a restaurant menu — you order (request), the kitchen makes it (processing), and you get your food (response).</p>
+
+<h3>API Key</h3>
+<p>A password that lets software access an API. Like a membership card that proves you're allowed to use the service.</p>
+
+<hr>
+<h2>B</h2>
+
+<h3>Bbox / Bounding Box</h3>
+<p>The rectangular coordinates that define where something is on a page. Four numbers: left edge, top edge, right edge, bottom edge. Used to place highlights precisely on PDF text.</p>
+
+<h3>Boolean</h3>
+<p>A value that's either True or False. Like a light switch — on or off, nothing in between.</p>
+
+<h3>Branch (Git)</h3>
+<p>A separate version of code that can be worked on without affecting the main version. Like making a photocopy to experiment on before changing the original.</p>
+
+<hr>
+<h2>C</h2>
+
+<h3>Cache</h3>
+<p>A storage area that keeps copies of things you've already computed, so you don't have to redo the work. Like keeping leftover dinner in the fridge instead of cooking again.</p>
+
+<h3>CLI (Command Line Interface)</h3>
+<p>A text-based way to control software by typing commands. The black window with text that programmers use. Opposite of clicking buttons in a graphical interface.</p>
+
+<h3>Commit (Git)</h3>
+<p>A saved snapshot of code changes. Like pressing "save" but with a description of what changed. Each commit has a unique ID (like <code>69fb185</code>).</p>
+
+<h3>Cron / Cron Job</h3>
+<p>A scheduled task that runs automatically at set times. Named after the Greek word for time (chronos). When I say "Diana has a cron job at 9am," I mean she's set to wake up automatically at 9am.</p>
+<p><strong>Cron expressions</strong> look like <code>0 9 * * *</code> which means "at minute 0, hour 9, every day, every month, every weekday" = 9:00 AM daily.</p>
+
+<h3>CSS (Cascading Style Sheets)</h3>
+<p>The code that controls how things look on a webpage — colors, fonts, spacing, layout. HTML is the content, CSS is the styling.</p>
+
+<hr>
+<h2>H</h2>
+
+<h3>Heartbeat</h3>
+<p>A regular check-in signal. When Diana "wakes on heartbeat," she receives a scheduled ping that says "are you there? anything to do?" This keeps agents active without running constantly.</p>
+
+<hr>
+<h2>J</h2>
+
+<h3>JSON (JavaScript Object Notation)</h3>
+<p>A format for storing structured data in plain text. Looks like:</p>
+<pre>{"name": "Meru", "role": "CEO"}</pre>
+<p>Human-readable but also machine-readable.</p>
+
+<hr>
+<h2>L</h2>
+
+<h3>Lemma</h3>
+<p>The base form of a word. "Running," "ran," and "runs" all have the lemma "run." "Extinguishes" has the lemma "extinguish." Used in text analysis to group word variations.</p>
+
+<h3>LLM (Large Language Model)</h3>
+<p>The AI technology behind ChatGPT, Claude, etc. "Large" because it has billions of parameters. "Language Model" because it predicts and generates text.</p>
+
+<hr>
+<h2>P</h2>
+
+<h3>Pipeline</h3>
+<p>A sequence of processing steps where each step's output becomes the next step's input. Our proofreading pipeline: Extract → Proofread → Annotate → Output.</p>
+
+<hr>
+<h2>Editrix-Specific Terms</h2>
+
+<h3>Claire</h3>
+<p>Your Chief of Staff AI agent (that's me). Coordinates between you and other agents.</p>
+
+<h3>Mary (PDF-CTO)</h3>
+<p>The AI agent responsible for PDF proofreading. Her workspace is <code>/clawd-cto-pdf/</code>.</p>
+
+<h3>Diana</h3>
+<p>The AI agent responsible for editor training curriculum. Her workspace is <code>/clawd-diana/</code>.</p>
+
+<h3>The Handover / "The Netflix"</h3>
+<p>The cinematic presentation that walks an editor through a manuscript before they proofread. Named "Netflix" because it plays like a movie.</p>
+
+<hr>
+<p><em>This is an excerpt. Full glossary has 100+ terms. Updated: 1 Feb 2026</em></p>
+<p><em>Print this page to PDF: File → Print → Save as PDF</em></p>
+</body>
+</html>
